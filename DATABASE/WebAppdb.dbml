@@ -1,0 +1,234 @@
+
+// Single Seller E-Commerce Database Schema
+
+Table admin {
+  
+  admin_id varchar(4) [pk, note: 'Format: A001, A002, A003', increment]
+  first_name varchar [not null]
+  last_name varchar [not null]
+
+  email varchar [unique, not null]
+  phone_number varchar [unique]
+
+  password_hash varchar(255) [not null]
+
+  role varchar [default: 'ADMIN']
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table product_category {
+  category_code varchar(4) [pk, note: 'Format: C001, C002, C003',increment]
+
+  category_name varchar [not null]
+  description text
+  image_url varchar
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table product {
+  product_id uuid [pk]
+
+  product_name varchar [not null]
+
+  category_code varchar(4) [not null]
+
+  brand varchar
+  description text
+
+  mrp decimal(10,2) [not null]
+  price decimal(10,2) [not null]
+
+  quantity decimal(10,2) [not null]
+  unit varchar [not null]
+
+  stock_quantity int [not null]
+  availability varchar [not null, note: 'ACTIVE, OUT_OF_STOCK, DISCONTINUED']
+  
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+Ref: product_category.category_code < product.category_code
+
+Table product_image {
+  image_id uuid [pk]
+
+  product_id uuid [not null]
+
+  image_url varchar [not null]
+
+  is_primary boolean [default: false]
+
+  created_at timestamp
+}
+
+Ref: product_image.product_id > product.product_id
+
+Table customer {
+  customer_id uuid [pk]
+
+  first_name varchar(50)
+  last_name varchar(50)
+
+  email varchar(100) [unique, not null]
+  phone_number varchar(15) [unique, not null]
+
+  password_hash varchar(255) [not null]
+  status varchar(20) [not null, note: 'ACTIVE, INACTIVE,BLOCKED']
+  
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table customer_address {
+  address_id uuid [pk]
+
+  customer_id uuid [not null]
+
+  address_type varchar(20)
+
+  house_no varchar(50)
+  street varchar(100)
+  area varchar(100)
+  landmark varchar(100)
+
+  city varchar(50)
+  state varchar(50)
+  pincode varchar(10)
+
+  is_default boolean [default: false]
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+Ref: customer.customer_id < customer_address.customer_id
+
+Table cart {
+  cart_id uuid [pk]
+
+  customer_id uuid [not null, unique]
+
+  cart_status varchar(20) [default: 'ACTIVE']
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+Ref: cart.customer_id > customer.customer_id
+
+Table cart_item {
+  cart_item_id uuid [pk]
+
+  cart_id uuid [not null]
+  product_id uuid [not null]
+
+  quantity int [not null]
+
+  added_price decimal(10,2)
+
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (cart_id, product_id) [unique]
+  }
+}
+
+Ref: cart_item.cart_id > cart.cart_id
+Ref: cart_item.product_id > product.product_id
+
+Table orders {
+  order_id uuid [pk]
+
+  customer_id uuid [not null]
+
+  delivery_address_id uuid [not null]
+
+  order_date timestamp
+
+  total_amount decimal(10,2)
+  discount_amount decimal(10,2)
+  delivery_fee decimal(10,2)
+  order_status varchar(30) [not null, note: 'PENDING, CONFIRMED, PACKED, SHIPPED, DELIVERED, CANCELLED']
+  
+  payment_status varchar(30)
+
+  order_notes varchar(255)
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+Ref: orders.customer_id > customer.customer_id
+Ref: orders.delivery_address_id > customer_address.address_id
+
+Table order_item {
+  order_item_id uuid [pk]
+
+  order_id uuid [not null]
+  product_id uuid [not null]
+
+  product_name varchar(100)
+
+  quantity int [not null]
+
+  price_at_purchase decimal(10,2) [not null]
+  subtotal decimal(10,2) [not null]
+
+  item_status varchar(30)
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+Ref: order_item.order_id > orders.order_id
+Ref: order_item.product_id > product.product_id
+
+Table payment {
+  payment_id uuid [pk]
+
+  order_id uuid [not null, unique]
+  payment_method varchar(30) [note: 'COD, UPI, CREDIT_CARD, DEBIT_CARD']
+  
+  payment_status varchar(30) [not null, note: 'PENDING, PAID, FAILED, REFUNDED']
+  
+
+  transaction_id varchar(100)
+
+  amount decimal(10,2)
+
+  payment_date timestamp
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+Ref: payment.order_id > orders.order_id
+
+Table shipment {
+  shipment_id uuid [pk]
+
+  order_id uuid [not null, unique]
+
+  courier_name varchar(100) [not null]
+
+  tracking_number varchar(100) [unique]
+  shipment_status varchar(30) [not null, note: 'PENDING, IN_TRANSIT, OUT_FOR_DELIVERY, DELIVERED, RETURNED']
+  
+
+  shipped_at timestamp
+  delivered_at timestamp
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+Ref: shipment.order_id > orders.order_id
+
