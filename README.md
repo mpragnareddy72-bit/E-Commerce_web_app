@@ -29,5 +29,36 @@ This project is a Single Seller E-Commerce Application developed using FastAPI a
   * psycopg2-binary
 * Generated project dependency files (`pyproject.toml` and `uv.lock`)
 
+## Day 2 - Database Design
+
+### Completed Tasks
+
+* Designed the database schema for the Single Seller E-Commerce application.
+* Created the Entity Relationship Diagram (ERD) using DBDiagram.
+* Defined tables for:
+
+  * Admin
+  * Product Category
+  * Product
+  * Product Image
+  * Customer
+  * Customer Address
+  * Cart
+  * Cart Item
+  * Orders
+  * Order Item
+  * Payment
+  * Shipment
+* Established relationships between tables using foreign keys.
+* Documented the database design and schema notes.
+
+### Deliverables
+
+* `WebApp.png`
+* `WebAppdb.dbml`
+* `schemanotes.md`
+* `WebAppER.sql`
+
+
 
 
