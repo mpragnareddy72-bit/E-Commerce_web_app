@@ -1,5 +1,7 @@
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, Numeric, String,UUID,func ,text
+from sqlalchemy import CHAR, Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String,func ,text
 from app.database import Base
+from sqlalchemy.orm import relationship
+from sqlalchemy.dialects.postgresql import UUID
 
 class Admin(Base):
     __tablename__ = "admin"
@@ -12,7 +14,7 @@ class Admin(Base):
     phone_number = Column(String, unique=True, index=True,nullable=False)
     role = Column(String, default='ADMIN')
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(),server_default=func.now())
 
 
 
@@ -24,8 +26,10 @@ class ProductCategory(Base):
     description = Column(String(500))
     image_url = Column(String(255))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True),server_default=func.now(),onupdate=func.now()
-)
+    updated_at = Column(DateTime(timezone=True),server_default=func.now(),onupdate=func.now())
+
+    products = relationship("Product", back_populates="category")
+
 
 
 
@@ -42,13 +46,15 @@ class Customer(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
 
+    customer_addresses = relationship("CustomerAddress", back_populates="customer_data", cascade="all, delete-orphan")
+
 
 class Product(Base):
     __tablename__ = "product"
 
     product_id = Column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
     product_name = Column(String(100), nullable=False, index=True)
-    category_code = Column(String(6),ForeignKey("product_category.category_code"), nullable=False)
+    category_code = Column(String(6),ForeignKey("product_category.category_code" ,ondelete="RESTRICT"), nullable=False)
     brand = Column(String(50))
     description = Column(String(500))
     mrp = Column(Numeric(10, 2), nullable=False)
@@ -59,3 +65,41 @@ class Product(Base):
     availability = Column(String(20), nullable=False, server_default='ACTIVE')
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+    category = relationship("ProductCategory", back_populates="products")
+    images = relationship("ProductImage", back_populates="productimg", cascade="all, delete-orphan")
+
+    
+class CustomerAddress(Base):
+    __tablename__ = "customer_address"
+
+    address_id = Column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
+    customer_id = Column(UUID(as_uuid=True), ForeignKey("customer.customer_id",ondelete="CASCADE"), nullable=False, index=True)
+    address_type = Column(String(20), nullable=False, server_default='HOME')
+    house_no = Column(String(50), nullable=False)
+    street = Column(String(100), nullable=False)
+    area = Column(String(100), nullable=False)
+    landmark = Column(String(100))
+    city = Column(String(50),nullable=False)
+    state = Column(String(50),nullable=False)
+    pincode = Column(CHAR(6),nullable=False)
+    is_default = Column(Boolean,nullable=False, server_default='false')
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+    customer_data = relationship("Customer", back_populates="customer_addresses")   
+
+    
+class ProductImage(Base):
+    __tablename__ = "product_image"
+
+    image_id = Column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
+    product_id = Column(UUID(as_uuid=True), ForeignKey("product.product_id", ondelete="CASCADE"), nullable=False, index=True)
+    image_url = Column(String(255), nullable=False)
+    is_primary = Column(Boolean, nullable=False, server_default='false')
+    is_active = Column(Boolean,nullable=False,server_default='true')
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    productimg = relationship("Product", back_populates="images")
+
+
+    
+
