@@ -1,5 +1,5 @@
 from sqlalchemy import CHAR, Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String,func ,text
-from app.database import Base
+from backend.app.database import Base
 from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import UUID
 

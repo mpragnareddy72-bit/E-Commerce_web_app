@@ -86,6 +86,41 @@ This project is a Single Seller E-Commerce Application developed using FastAPI a
 * Swagger UI is accessible and can be used to test APIs.
 * Foundation established for building Product, Cart, Order, Payment, and Shipment APIs.
 
+## Day 4 - Models & Database Migration
+
+### Completed Tasks
+
+- Created `database.py` and configured PostgreSQL connection.
+- Created SQLAlchemy ORM models:
+  - Admin
+  - Customer
+  - CustomerAddress
+  - ProductCategory
+  - Product
+  - ProductImage
+- Defined relationships using `relationship()`.
+- Implemented Foreign Keys with `CASCADE` and `RESTRICT` delete rules.
+- Initialized Alembic migration environment.
+- Configured `alembic.ini` and `env.py`.
+- Generated initial migration file using Alembic.
+- Applied migration to PostgreSQL database.
+- Successfully created all database tables and `alembic_version` table.
+
+### Commands Used
+
+bash
+uv init
+
+uv add "fastapi[standard]" sqlalchemy alembic
+
+uv add psycopg
+
+alembic init alembic
+
+alembic revision --autogenerate -m "initial tables"
+
+alembic upgrade head
+
 
 
 
