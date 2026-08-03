@@ -1,12 +1,15 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from backend.app.database import get_db
 from backend.app.models import Customer
-from backend.app.schemas.customer import CustomerCreate, CustomerRegisterResponse, CustomerResponse
-from backend.app.utils.security import hash_password
+from backend.app.schemas.customer import CustomerCreate, CustomerRegisterResponse,  CustomerLogin, TokenResponse, CustomerResponse
 
-from backend.app.utils.security import hash_password
+
+from backend.app.utils.security import hash_password, verify_password
+from backend.app.utils.jwt import create_access_token
+from backend.app.dependencies.auth import get_current_customer
 
 router = APIRouter(prefix="/customers", tags=["Customers"])
 
@@ -41,3 +44,42 @@ def register_customer(customer: CustomerCreate,db: Session = Depends(get_db)):
         "customer_id": str(new_customer.customer_id)
     }
 
+#CUSTOMER LOGIN ENDPOINT
+@router.post("/login",response_model=TokenResponse,status_code=status.HTTP_200_OK)
+
+def login_customer(login_data: CustomerLogin,db: Session = Depends(get_db)):
+
+    customer = (db.query(Customer).filter(or_(Customer.email == login_data.username,Customer.phone_number == login_data.username)).first())
+
+    if not customer:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Invalid credentials")
+
+    if not verify_password(
+        login_data.password,
+        customer.password_hash
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid credentials"
+        )
+
+    access_token = create_access_token(
+    {
+        "sub": str(customer.customer_id)
+    }
+    )
+
+    return {
+    "access_token": access_token,
+    "token_type": "bearer"
+    }
+
+@router.get(
+    "/me",
+    response_model=CustomerResponse
+)
+def get_my_profile(
+    current_customer: Customer = Depends(get_current_customer)
+):
+
+    return current_customer

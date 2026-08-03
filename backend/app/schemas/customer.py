@@ -37,6 +37,10 @@ class CustomerLogin(BaseModel):
     username: str
     password: str
 
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str
+
 class CustomerRegisterResponse(BaseModel):
     message: str
     customer_id: UUID
