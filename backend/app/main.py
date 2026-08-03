@@ -14,3 +14,13 @@ def home():
 from backend.app.routers import admin
 
 app.include_router(admin.router)
+
+#REGISTERING THE ROUTER FOR CATEGORY ENDPOINTS
+from backend.app.routers import categories
+
+app.include_router(categories.router)
+
+#REGISTERING THE ROUTER FOR PRODUCT ENDPOINTS
+from backend.app.routers import products
+
+app.include_router(products.router)
