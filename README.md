@@ -121,6 +121,344 @@ alembic revision --autogenerate -m "initial tables"
 
 alembic upgrade head
 
+# Day 5 – Authentication & Authorization
+
+## Overview
+
+On Day 5, authentication and authorization were implemented for the E-Commerce Web App using FastAPI, PostgreSQL, SQLAlchemy ORM, JWT, and password hashing.
+
+The main objective was to securely manage customer and admin access by:
+
+* Storing passwords in hashed format instead of plain text.
+* Authenticating users using email and password.
+* Generating JWT access tokens after successful login.
+* Protecting sensitive endpoints using JWT authentication.
+* Implementing role-based access control for admin operations.
+
+---
+
+## Features Implemented
+
+### Customer Authentication
+
+#### Customer Registration
+
+* Created a customer registration endpoint.
+* Validated user input using Pydantic schemas.
+* Enforced password validation rules.
+* Hashed passwords before storing them in the database.
+
+#### Customer Login
+
+* Implemented customer login using email and password.
+* Verified passwords using bcrypt hashing.
+* Generated JWT access tokens for authenticated customers.
+
+---
+
+### Admin Authentication
+
+#### Super Admin Setup
+
+* Created an initial SUPER_ADMIN account using a separate script.
+* Stored the password in hashed format.
+
+#### Admin Login
+
+* Implemented admin login endpoint.
+* Verified admin credentials.
+* Generated JWT access tokens after successful authentication.
+
+#### Admin Registration
+
+* Created a protected admin registration endpoint.
+* Allowed only users with the SUPER_ADMIN role to create new admins.
+* Prevented duplicate email registrations.
+
+---
+
+### Authorization
+
+#### JWT-Based Authentication
+
+* Created JWT access tokens after successful login.
+* Included user information inside the token payload.
+* Implemented token verification logic.
+* Protected endpoints using FastAPI dependencies.
+
+#### Role-Based Access Control
+
+* Added role validation for admin operations.
+* Restricted admin creation to SUPER_ADMIN users only.
+* Returned appropriate HTTP status codes for unauthorized access.
+
+---
+
+## API Endpoints
+
+### Customer Endpoints
+
+| Method | Endpoint           | Description                          |
+| ------ | ------------------ | ------------------------------------ |
+| POST   | /customer/register | Register a new customer              |
+| POST   | /customer/login    | Login customer and receive JWT token |
+
+### Admin Endpoints
+
+| Method | Endpoint        | Description                           |
+| ------ | --------------- | ------------------------------------- |
+| POST   | /admin/login    | Login admin and receive JWT token     |
+| POST   | /admin/register | Create a new admin (SUPER_ADMIN only) |
+
+---
+
+## Security Features
+
+### Password Hashing
+
+Passwords are never stored in plain text.
+
+Before saving a password:
+
+1. User submits password.
+2. Password is hashed using bcrypt.
+3. Hashed value is stored in the database.
+
+During login:
+
+1. User enters password.
+2. Stored hash is retrieved.
+3. Password is verified against the hash.
+4. Access is granted only if verification succeeds.
+
+---
+
+### JWT Authentication
+
+After successful login:
+
+1. User credentials are verified.
+2. A JWT access token is generated.
+3. The token is returned to the client.
+4. Protected endpoints require a valid token.
+
+Token payload contains:
+
+* User email
+* User role (for admins)
+* Expiration timestamp
+
+---
+
+## Project Structure
+
+backend/
+
+├── app/
+
+│   ├── routers/
+
+│   │   ├── admin.py
+
+│   │   └── customer.py
+
+│   ├── schemas/
+
+│   │   ├── admin.py
+
+│   │   └── customer.py
+
+│   ├── utils/
+
+│   │   ├── security.py
+
+│   │   ├── jwt.py
+
+│   │   └── dependenciesadmin.py
+
+│   ├── models.py
+
+│   ├── database.py
+
+│   └── main.py
+
+└── super_admin.py
+
+---
+
+## Packages Used
+
+### FastAPI
+
+Purpose:
+
+* Build REST APIs.
+* Define routes and request handling.
+* Automatic Swagger documentation.
+
+Key Features Used:
+
+* APIRouter
+* Depends
+* HTTPException
+* Status Codes
+
+Installation:
+
+pip install fastapi
+
+---
+
+### Uvicorn
+
+Purpose:
+
+* ASGI server used to run FastAPI applications.
+
+Installation:
+
+pip install uvicorn
+
+---
+
+### SQLAlchemy
+
+Purpose:
+
+* ORM for interacting with PostgreSQL.
+* Mapping Python classes to database tables.
+
+Features Used:
+
+* Models
+* Relationships
+* Sessions
+* Queries
+
+Installation:
+
+pip install sqlalchemy
+
+---
+
+### PostgreSQL
+
+Purpose:
+
+* Primary relational database for the application.
+
+Used For:
+
+* Customer data
+* Admin data
+* Product-related data
+
+---
+
+### Psycopg
+
+Purpose:
+
+* PostgreSQL database driver used by SQLAlchemy.
+
+Installation:
+
+pip install psycopg
+
+---
+
+### Pydantic
+
+Purpose:
+
+* Request and response validation.
+* Data serialization.
+
+Features Used:
+
+* BaseModel
+* EmailStr
+* Field Validation
+* Custom Validators
+
+Installation:
+
+pip install pydantic
+
+---
+
+### Passlib
+
+Purpose:
+
+* Password hashing and verification.
+
+Features Used:
+
+* CryptContext
+* Hash Generation
+* Password Verification
+
+Installation:
+
+pip install passlib
+
+---
+
+### Bcrypt
+
+Purpose:
+
+* Secure password hashing algorithm used by Passlib.
+
+Installation:
+
+pip install bcrypt
+
+---
+
+### PyJWT
+
+Purpose:
+
+* JWT token creation and validation.
+
+Features Used:
+
+* Token Encoding
+* Token Decoding
+* Expiration Handling
+
+Installation:
+
+pip install pyjwt
+
+---
+
+## Learning Outcomes
+
+By completing Day 5, the following concepts were learned and implemented:
+
+* Password hashing with bcrypt
+* Password verification
+* JWT token generation
+* JWT token validation
+* FastAPI dependency injection
+* Authentication workflows
+* Authorization and role-based access control
+* Protected API endpoints
+* Pydantic validation
+* Secure login implementation
+
+---
+
+## Status
+
+✅ Day 5 Completed
+
+Implemented secure authentication and authorization for both customers and administrators using JWT and password hashing.
+
+
 
 
 

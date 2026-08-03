@@ -10,3 +10,7 @@ app.include_router(customer.router)
 def home():
     return {"message": "Welcome"}
 
+#REGISTERING THE ROUTER FOR ADMIN ENDPOINTS
+from backend.app.routers import admin
+
+app.include_router(admin.router)
