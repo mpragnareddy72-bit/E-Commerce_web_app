@@ -459,6 +459,108 @@ By completing Day 5, the following concepts were learned and implemented:
 Implemented secure authentication and authorization for both customers and administrators using JWT and password hashing.
 
 
+# Day 6 – Product Management & Image Uploads
+
+## Overview
+
+Implemented product management features for the E-Commerce Web App. This phase focused on building CRUD operations for product categories and products, and learning file upload concepts for managing product images.
+
+## Features Completed
+
+### Product Category Management
+
+Implemented the following Category APIs:
+
+* Create Category
+* Update Category
+* Delete Category
+
+Key functionality:
+
+* Automatic category code generation (e.g., `CAT001`, `CAT002`)
+* Duplicate category name validation
+* Category update support
+* Category deletion support
+
+### Product Management
+
+Implemented the following Product APIs:
+
+* Create Product
+* Update Product
+* Delete Product
+
+Key functionality:
+
+* Product-to-category relationship using `category_code`
+* Product information management:
+
+  * Product Name
+  * Brand
+  * Description
+  * MRP
+  * Price
+  * Quantity
+  * Unit
+  * Stock Quantity
+  * Availability Status
+
+### Product Image Management
+
+Learned and implemented image upload concepts using FastAPI's `UploadFile`.
+
+Key concepts covered:
+
+* Handling file uploads using `UploadFile`
+* Multipart form data processing
+* Image storage in a local `uploads/` directory
+* Database storage of image paths instead of image binaries
+* Product-to-image relationship (One Product → Many Images)
+* Primary image handling using `is_primary`
+* Active/inactive image management using `is_active`
+
+Supported image formats:
+
+* JPG
+* JPEG
+* PNG
+* WEBP
+
+## Database Relationships
+
+### Product Category → Product
+
+One category can contain multiple products.
+
+### Product → Product Image
+
+One product can have multiple images.
+
+## Technologies Used
+
+* FastAPI
+* SQLAlchemy ORM
+* PostgreSQL
+* Pydantic
+* UploadFile
+* Python Multipart
+* Alembic
+
+## Learning Outcomes
+
+* Built CRUD APIs using FastAPI and SQLAlchemy.
+* Implemented entity relationships using SQLAlchemy ORM.
+* Learned file upload handling with `UploadFile`.
+* Understood the difference between storing files and storing file paths.
+* Learned how e-commerce applications manage product images.
+* Gained practical experience with API testing using Swagger UI.
+
+## Status
+
+✅ Day 6 Completed Successfully
+
+
+
 
 
 

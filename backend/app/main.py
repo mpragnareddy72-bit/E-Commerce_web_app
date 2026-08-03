@@ -24,3 +24,8 @@ app.include_router(categories.router)
 from backend.app.routers import products
 
 app.include_router(products.router)
+
+#REGISTERING THE ROUTER FOR PRODUCT IMAGES ENDPOINTS
+from backend.app.routers import product_image
+
+app.include_router(product_image.router)
