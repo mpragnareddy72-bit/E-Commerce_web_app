@@ -559,6 +559,107 @@ One product can have multiple images.
 
 ✅ Day 6 Completed Successfully
 
+# Day 7 – Customer Product Browse, Search, Filter & Pagination APIs
+
+## Objective
+
+Learn and implement query parameters, filtering, searching, and pagination in FastAPI by building customer-facing product APIs.
+
+## Features Implemented
+
+### 1. Browse All Products
+
+Customers can view all available products.
+
+**Endpoint**
+
+```http
+GET /products
+```
+
+### 2. Search Products by Name
+
+Customers can search products using the product name.
+
+**Endpoint**
+
+```http
+GET /products?search=laptop
+```
+
+### 3. Filter Products by Category
+
+Customers can filter products by category.
+
+**Endpoint**
+
+```http
+GET /products?category=ELE001
+```
+
+### 4. Search and Filter Together
+
+Customers can combine product search and category filtering.
+
+**Endpoint**
+
+```http
+GET /products?search=laptop&category=ELE001
+```
+
+### 5. Pagination
+
+Implemented pagination to return products in smaller chunks instead of loading all products at once.
+
+**Endpoint**
+
+```http
+GET /products?page=1&limit=10
+```
+
+**Pagination Logic**
+
+```python
+offset = (page - 1) * limit
+query.offset(offset).limit(limit)
+```
+
+### 6. View Product Details
+
+Customers can view detailed information about a specific product using its Product ID.
+
+**Endpoint**
+
+```http
+GET /products/{product_id}
+```
+
+## Concepts Learned
+
+* FastAPI Query Parameters
+* Optional Parameters using `typing.Optional`
+* SQLAlchemy Filtering
+* Dynamic Query Building
+* Pagination using `offset()` and `limit()`
+* Path Parameters
+* Product Search Functionality
+* Category-Based Filtering
+* Customer Product Browsing APIs
+
+## Files Added / Modified
+
+* `routers/customer_product.py`
+* `main.py` (router registration)
+
+## Testing
+
+All endpoints were tested successfully using Swagger UI.
+
+## Outcome
+
+Successfully built customer-facing product browsing APIs with support for search, category filtering, pagination, and product detail retrieval.
+
+
 
 
 
