@@ -1,4 +1,4 @@
-from sqlalchemy import CHAR, Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String,func ,text
+from sqlalchemy import CHAR, Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String, UniqueConstraint,func ,text
 from backend.app.database import Base
 from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import UUID
@@ -47,6 +47,7 @@ class Customer(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
 
     customer_addresses = relationship("CustomerAddress", back_populates="customer_data", cascade="all, delete-orphan")
+    cart = relationship("Cart",back_populates="customer_c",uselist=False, cascade="all, delete-orphan")
 
 
 class Product(Base):
@@ -67,6 +68,7 @@ class Product(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
     category = relationship("ProductCategory", back_populates="products")
     images = relationship("ProductImage", back_populates="productimg", cascade="all, delete-orphan")
+    cart_items = relationship("CartItem", back_populates="product_cart", cascade="all, delete-orphan")
 
     
 class CustomerAddress(Base):
@@ -101,5 +103,29 @@ class ProductImage(Base):
     productimg = relationship("Product", back_populates="images")
 
 
-    
 
+class Cart(Base):
+    __tablename__ = "cart"
+
+    cart_id = Column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
+    customer_id = Column(UUID(as_uuid=True), ForeignKey("customer.customer_id", ondelete="CASCADE"), nullable=False, unique=True)
+    cart_status = Column(String(20), nullable=False, server_default='ACTIVE')
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+    cart_items_ci = relationship("CartItem", back_populates="cartr", cascade="all, delete-orphan")
+    customer_c = relationship("Customer", back_populates="cart", uselist=False)
+    
+class CartItem(Base):
+    __tablename__ = "cart_item"
+    __table_args__ = (UniqueConstraint("cart_id","product_id",name="uq_cart_product" ),)
+    cart_item_id = Column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
+    cart_id = Column(UUID(as_uuid=True), ForeignKey("cart.cart_id", ondelete="CASCADE"), nullable=False)
+    product_id = Column(UUID(as_uuid=True), ForeignKey("product.product_id", ondelete="CASCADE"), nullable=False)
+    quantity = Column(Integer, nullable=False)
+    added_price = Column(Numeric(10, 2))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+    cartr = relationship("Cart", back_populates="cart_items_ci")
+    product_ci = relationship("Product", back_populates="cart_items")

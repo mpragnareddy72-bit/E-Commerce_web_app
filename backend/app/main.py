@@ -34,3 +34,7 @@ app.include_router(product_image.router)
 from backend.app.routers import customer_product
 
 app.include_router(customer_product.router)
+
+#REGISTERING THE ROUTER FOR CART ENDPOINTS
+from backend.app.routers import cart
+app.include_router(cart.router)

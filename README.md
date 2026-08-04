@@ -659,6 +659,136 @@ All endpoints were tested successfully using Swagger UI.
 
 Successfully built customer-facing product browsing APIs with support for search, category filtering, pagination, and product detail retrieval.
 
+# Day 8 – Cart & Cart Item Module
+
+## Overview
+
+Implemented the shopping cart functionality for the E-Commerce Web App. This module allows customers to add products to a cart, view cart contents, update quantities, and remove items from the cart.
+
+## Learning Objectives
+
+* Learned SQLAlchemy relationships in detail.
+* Implemented One-to-One relationship between Customer and Cart.
+* Implemented One-to-Many relationship between Cart and CartItem.
+* Implemented One-to-Many relationship between Product and CartItem.
+* Learned how to model related tables and enforce database constraints.
+* Worked with Alembic migrations for schema updates.
+
+## Database Changes
+
+### Cart Table
+
+* `cart_id` (UUID, Primary Key)
+* `customer_id` (UUID, Foreign Key, Unique)
+* `cart_status`
+* `created_at`
+* `updated_at`
+
+### Cart Item Table
+
+* `cart_item_id` (UUID, Primary Key)
+* `cart_id` (UUID, Foreign Key)
+* `product_id` (UUID, Foreign Key)
+* `quantity`
+* `added_price`
+* `created_at`
+* `updated_at`
+
+### Constraints
+
+* Added unique constraint on `(cart_id, product_id)` to prevent duplicate product entries within the same cart.
+
+## Relationships
+
+### Customer ↔ Cart
+
+* One Customer can have only one Cart.
+* One Cart belongs to one Customer.
+
+### Cart ↔ CartItem
+
+* One Cart can contain multiple Cart Items.
+* Each Cart Item belongs to one Cart.
+
+### Product ↔ CartItem
+
+* One Product can appear in multiple Cart Items.
+* Each Cart Item references one Product.
+
+## Implemented APIs
+
+### Add Item to Cart
+
+```http
+POST /cart/items
+```
+
+Features:
+
+* Validates product existence.
+* Automatically creates a cart for new customers.
+* Adds products to cart.
+* Updates quantity if the product already exists in the cart.
+* Performs stock validation.
+
+### View Cart
+
+```http
+GET /cart/items
+```
+
+Features:
+
+* Retrieves all cart items for the logged-in customer.
+* Returns total items.
+* Returns total quantity.
+* Returns total cart value.
+
+### Update Cart Item Quantity
+
+```http
+PUT /cart/items/{cart_item_id}
+```
+
+Features:
+
+* Updates product quantity in cart.
+* Validates stock availability before update.
+
+### Remove Cart Item
+
+```http
+DELETE /cart/items/{cart_item_id}
+```
+
+Features:
+
+* Removes a product from the customer's cart.
+
+## Migration
+
+Generated and applied Alembic migration for Cart and CartItem tables.
+
+```bash
+alembic revision --autogenerate -m "add cart and cart item tables"
+alembic upgrade head
+```
+
+## Testing
+
+Successfully tested all APIs using Swagger UI:
+
+* Add item to cart
+* Add existing item to cart
+* View cart
+* Update quantity
+* Delete cart item
+* Stock validation scenarios
+
+## Outcome
+
+Completed the core Cart and Cart Item functionality required for the shopping workflow. Customers can now manage products in their cart before proceeding to checkout.
+
 
 
 
