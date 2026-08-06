@@ -48,7 +48,7 @@ class Customer(Base):
 
     customer_addresses = relationship("CustomerAddress", back_populates="customer_data", cascade="all, delete-orphan")
     cart = relationship("Cart",back_populates="customer_c",uselist=False, cascade="all, delete-orphan")
-
+    orders = relationship("Orders", back_populates="customer", cascade="all, delete-orphan")
 
 class Product(Base):
     __tablename__ = "product"
@@ -69,7 +69,7 @@ class Product(Base):
     category = relationship("ProductCategory", back_populates="products")
     images = relationship("ProductImage", back_populates="productimg", cascade="all, delete-orphan")
     cart_items = relationship("CartItem", back_populates="product_cart", cascade="all, delete-orphan")
-
+    order_items = relationship("OrderItem", back_populates="product", cascade="all, delete-orphan")
     
 class CustomerAddress(Base):
     __tablename__ = "customer_address"
@@ -88,7 +88,7 @@ class CustomerAddress(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
     customer_data = relationship("Customer", back_populates="customer_addresses")   
-
+    orders_address = relationship("Orders", back_populates="customer_address", cascade="all, delete-orphan")
     
 class ProductImage(Base):
     __tablename__ = "product_image"
@@ -128,4 +128,48 @@ class CartItem(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
 
     cartr = relationship("Cart", back_populates="cart_items_ci")
-    product_ci = relationship("Product", back_populates="cart_items")
+    product_cart = relationship("Product", back_populates="cart_items")
+
+    
+
+
+
+
+class Orders(Base):
+    __tablename__ = "orders"
+
+    order_id = Column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
+    customer_id = Column(UUID(as_uuid=True), ForeignKey("customer.customer_id", ondelete="CASCADE"), nullable=False)
+    delivery_address_id = Column(UUID(as_uuid=True), ForeignKey("customer_address.address_id", ondelete="CASCADE"), nullable=False)
+    order_date = Column(DateTime(timezone=True), server_default=func.now())
+    total_amount = Column(Numeric(10, 2))
+    discount_amount = Column(Numeric(10, 2))
+    delivery_fee = Column(Numeric(10, 2))
+    order_status = Column(String(30), nullable=False, server_default='PENDING')
+    payment_status = Column(String(30))
+    order_notes = Column(String(255))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+    customer = relationship("Customer", back_populates="orders")
+    customer_address = relationship("CustomerAddress", back_populates="orders_address", uselist=False)
+    order_items = relationship("OrderItem", back_populates="order")
+
+
+
+class OrderItem(Base):
+    __tablename__ = "order_item"
+
+    order_item_id = Column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
+    order_id = Column(UUID(as_uuid=True), ForeignKey("orders.order_id", ondelete="CASCADE"), nullable=False)
+    product_id = Column(UUID(as_uuid=True), ForeignKey("product.product_id", ondelete="CASCADE"), nullable=False)
+    product_name = Column(String(100))
+    quantity = Column(Integer, nullable=False)
+    price_at_purchase = Column(Numeric(10, 2), nullable=False)
+    subtotal = Column(Numeric(10, 2), nullable=False)
+    item_status = Column(String(30))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+    order = relationship("Orders", back_populates="order_items")
+    product = relationship("Product", back_populates="order_items")

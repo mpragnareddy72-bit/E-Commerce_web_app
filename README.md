@@ -789,6 +789,243 @@ Successfully tested all APIs using Swagger UI:
 
 Completed the core Cart and Cart Item functionality required for the shopping workflow. Customers can now manage products in their cart before proceeding to checkout.
 
+## Customer Address Management
+
+### Features Implemented
+
+#### Add Address
+
+**Endpoint**
+
+```http
+POST /customer-address
+```
+
+* Add a new delivery address for the authenticated customer.
+* Supports multiple addresses per customer.
+* Validates pincode and required address fields.
+
+---
+
+#### Get All Addresses
+
+**Endpoint**
+
+```http
+GET /customer-address
+```
+
+* Retrieves all addresses belonging to the authenticated customer.
+
+---
+
+#### Get Address by ID
+
+**Endpoint**
+
+```http
+GET /customer-address/{address_id}
+```
+
+* Retrieves a specific customer address.
+* Ensures the address belongs to the authenticated customer.
+
+---
+
+#### Update Address
+
+**Endpoint**
+
+```http
+PUT /customer-address/{address_id}
+```
+
+* Updates an existing address.
+* Supports modifying address details and default address selection.
+
+---
+
+#### Delete Address
+
+**Endpoint**
+
+```http
+DELETE /customer-address/{address_id}
+```
+
+* Removes a customer address.
+* Ensures customers can only delete their own addresses.
+
+---
+
+### Business Rules
+
+* One customer can have multiple addresses.
+* Default address support implemented using `is_default`.
+* When a new address is marked as default, other addresses are automatically updated to non-default.
+* Ownership validation enforced for all address operations.
+
+---
+# Day 9 – Orders & Checkout Module
+
+## Overview
+
+Implemented the Orders module for the E-Commerce Web App. Added checkout functionality that converts a customer's cart into an order with associated order items while maintaining stock consistency and clearing the cart after a successful checkout.
+
+---
+
+## Features Implemented
+
+### 1. Checkout API
+
+**Endpoint**
+
+```http
+POST /orders/checkout
+```
+
+**Functionality**
+
+* Validates authenticated customer.
+* Verifies customer cart exists.
+* Verifies cart contains items.
+* Validates delivery address belongs to the customer.
+* Creates a new order record.
+* Creates corresponding order item records.
+* Calculates total order amount.
+* Reduces product stock quantities.
+* Clears cart items after successful checkout.
+* Uses database transaction handling with commit and rollback.
+
+---
+
+### 2. Get Order Details
+
+**Endpoint**
+
+```http
+GET /orders/{order_id}
+```
+
+**Functionality**
+
+* Validates authenticated customer.
+* Verifies the requested order belongs to the customer.
+* Retrieves all items associated with the order.
+* Returns:
+
+  * Product ID
+  * Product Name
+  * Quantity
+  * Price at Purchase
+  * Subtotal
+
+---
+
+### 3. Get Customer Orders
+
+**Endpoint**
+
+```http
+GET /orders
+```
+
+**Functionality**
+
+* Retrieves all orders for the authenticated customer.
+* Returns:
+
+  * Order ID
+  * Order Status
+  * Total Amount
+
+---
+
+## Business Logic Implemented
+
+### Checkout Flow
+
+```text
+Customer Cart
+      ↓
+Validate Cart
+      ↓
+Validate Delivery Address
+      ↓
+Create Order
+      ↓
+Create Order Items
+      ↓
+Update Product Stock
+      ↓
+Calculate Total Amount
+      ↓
+Clear Cart
+      ↓
+Commit Transaction
+```
+
+
+
+## Security
+
+* Protected endpoints using JWT authentication.
+* Customers can only access their own orders.
+* Ownership validation implemented before returning order information.
+
+---
+
+## Schemas Added
+
+### CheckoutRequest
+
+* delivery_address_id
+* order_notes
+
+### CheckoutResponse
+
+* message
+* order_id
+* total_amount
+
+### OrderRead
+
+* order_id
+* order_status
+* total_amount
+
+### OrderItemRead
+
+* product_id
+* product_name
+* quantity
+* price_at_purchase
+* subtotal
+
+---
+
+## Concepts Learned
+
+* Transactional database operations
+* Order creation workflow
+* Cart-to-order conversion
+* Stock management
+* Order item modelling
+* Ownership-based authorization
+* SQLAlchemy relationships
+* Database commit and rollback handling
+* Response models with Pydantic
+* JWT-protected order endpoints
+
+---
+
+## Status
+
+Day 9 Completed ✅
+
+Orders and Checkout Module successfully implemented and tested using Swagger UI.
+
+
 
 
 

@@ -49,7 +49,8 @@ def register_customer(customer: CustomerCreate,db: Session = Depends(get_db)):
 
 def login_customer(login_data: CustomerLogin,db: Session = Depends(get_db)):
 
-    customer = (db.query(Customer).filter(or_(Customer.email == login_data.username,Customer.phone_number == login_data.username)).first())
+    customer = (db.query(Customer).filter(or_(Customer.email == login_data.username,
+                                            Customer.phone_number == login_data.username)).first())
 
     if not customer:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Invalid credentials")

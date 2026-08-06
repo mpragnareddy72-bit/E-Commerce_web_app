@@ -38,3 +38,11 @@ app.include_router(customer_product.router)
 #REGISTERING THE ROUTER FOR CART ENDPOINTS
 from backend.app.routers import cart
 app.include_router(cart.router)
+
+#REGISTERING THE ROUTER FOR ORDER ENDPOINTS
+from backend.app.routers import customer_address
+app.include_router(customer_address.router)
+
+#REGISTERING THE ROUTER FOR ORDER ENDPOINTS
+from backend.app.routers import orders
+app.include_router(orders.router)
