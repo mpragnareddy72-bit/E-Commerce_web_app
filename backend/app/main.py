@@ -46,3 +46,7 @@ app.include_router(customer_address.router)
 #REGISTERING THE ROUTER FOR ORDER ENDPOINTS
 from backend.app.routers import orders
 app.include_router(orders.router)
+
+#REGISTERING THE ROUTER FOR PAYMENT ENDPOINTS
+from backend.app.routers import payment
+app.include_router(payment.router)

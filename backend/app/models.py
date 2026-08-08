@@ -133,8 +133,6 @@ class CartItem(Base):
     
 
 
-
-
 class Orders(Base):
     __tablename__ = "orders"
 
@@ -154,7 +152,7 @@ class Orders(Base):
     customer = relationship("Customer", back_populates="orders")
     customer_address = relationship("CustomerAddress", back_populates="orders_address", uselist=False)
     order_items = relationship("OrderItem", back_populates="order")
-
+    payment = relationship("Payment",back_populates="order_payment",uselist=False)
 
 
 class OrderItem(Base):
@@ -173,3 +171,20 @@ class OrderItem(Base):
 
     order = relationship("Orders", back_populates="order_items")
     product = relationship("Product", back_populates="order_items")
+
+
+
+class Payment(Base):
+    __tablename__ = "payment"
+
+    payment_id = Column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
+    order_id = Column(UUID(as_uuid=True), ForeignKey("orders.order_id", ondelete="CASCADE"), nullable=False, unique=True)
+    payment_method = Column(String(30), nullable=False)
+    payment_status = Column(String(30), nullable=False, server_default='PENDING')
+    transaction_id = Column(String(100))
+    amount = Column(Numeric(10, 2))
+    payment_date = Column(DateTime(timezone=True))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+    order_payment = relationship("Orders", back_populates="payment")

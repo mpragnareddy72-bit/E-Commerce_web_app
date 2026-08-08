@@ -1,5 +1,3 @@
-from itertools import product
-
 from sqlalchemy.orm import Session
 from fastapi import APIRouter, Depends, HTTPException, status
 from backend.app.database import get_db

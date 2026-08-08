@@ -1026,6 +1026,208 @@ Day 9 Completed ✅
 Orders and Checkout Module successfully implemented and tested using Swagger UI.
 
 
+# Day 10 – Payment Module (Mock Payment)
+
+## Overview
+
+Implemented the Payment Module for the E-Commerce Web Application. This module simulates the payment process without integrating a real payment gateway and allows customers to create payments, track payment status, and update payment outcomes.
+
+---
+
+## Features Implemented
+
+### 1. Payment Model
+
+Created a new `Payment` table with the following fields:
+
+* payment_id (UUID, Primary Key)
+* order_id (Foreign Key → Orders)
+* payment_method
+* payment_status
+* amount
+* transaction_id
+* payment_date
+* created_at
+* updated_at
+
+### 2. Payment Status Enum
+
+Implemented payment status handling using Enum values:
+
+* PENDING
+* SUCCESS
+* FAILED
+
+This ensures consistent status management throughout the application.
+
+---
+
+## API Endpoints
+
+### Create Payment
+
+**POST** `/payment`
+
+Creates a payment record for an existing order.
+
+#### Validations
+
+* Order must exist.
+* Order must belong to the authenticated customer.
+* Duplicate payments for the same order are not allowed.
+
+#### Default Behavior
+
+* Payment Status → `PENDING`
+* Amount is automatically copied from the Order's total amount.
+
+---
+
+### Update Payment Status
+
+**PUT** `/payment/{payment_id}`
+
+Updates the payment status.
+
+#### Supported Status Updates
+
+* SUCCESS
+* FAILED
+
+#### Business Logic
+
+When payment status becomes:
+
+**SUCCESS**
+
+* Payment Status → SUCCESS
+* Order Payment Status → SUCCESS
+* Order Status → CONFIRMED
+
+**FAILED**
+
+* Payment Status → FAILED
+* Order Payment Status → FAILED
+
+---
+
+### Get Payment Details
+
+**GET** `/payment/{payment_id}`
+
+Retrieves payment details for the authenticated customer.
+
+#### Validations
+
+* Payment must exist.
+* Payment must belong to the authenticated customer's order.
+
+---
+
+## Schemas Implemented
+
+### PaymentCreate
+
+Request schema used while creating a payment.
+
+Fields:
+
+* order_id
+* payment_method
+
+---
+
+### PaymentResponse
+
+Response schema returned after creating or retrieving a payment.
+
+Fields:
+
+* payment_id
+* order_id
+* payment_method
+* payment_status
+* amount
+
+---
+
+### PaymentStatusUpdate
+
+Request schema used to update payment status.
+
+Fields:
+
+* payment_status
+
+---
+
+### PaymentStatusResponse
+
+Response schema returned after updating payment status.
+
+Fields:
+
+* payment_id
+* payment_status
+* order_status
+* message
+
+---
+
+## Concepts Learned
+
+### Mock Payment Flow
+
+Implemented a simulated payment workflow without using a real payment gateway.
+
+### Payment Lifecycle
+
+PENDING → SUCCESS
+
+or
+
+PENDING → FAILED
+
+### Order-Payment Relationship
+
+Learned how payment status affects order status.
+
+Example:
+
+Order Created
+→ Payment Created (PENDING)
+→ Payment Success
+→ Order Confirmed
+
+### Enum Usage
+
+Used Python Enums for controlled payment status values.
+
+### Database Relationships
+
+Implemented and used relationships between:
+
+* Orders
+* Payments
+* Customers
+
+### Protected Routes
+
+Used JWT authentication to ensure customers can only access their own payments.
+
+---
+
+## Testing
+
+Successfully tested the following endpoints using Swagger UI:
+
+* POST /payment
+* PUT /payment/{payment_id}
+* GET /payment/{payment_id}
+
+---
+
+
 
 
 
