@@ -1227,6 +1227,204 @@ Successfully tested the following endpoints using Swagger UI:
 
 ---
 
+# Day 11.1 – Admin Order Management API
+
+## Objective
+
+Learn how administrators manage customer orders after successful checkout and payment. Build APIs that allow admins to view orders, inspect order details, and update order status throughout the order fulfillment process.
+
+## What I Learned
+
+### 1. Admin Order Workflow
+
+Understood the complete order lifecycle after a customer places an order:
+
+Customer Checkout → Order Created → Payment Success → Order Confirmed → Admin Processes Order → Order Delivered
+
+The admin is responsible for moving orders through different stages until delivery.
+
+### 2. Creating Admin Order Schemas
+
+Created separate Pydantic schemas for admin operations:
+
+* `AdminOrderList`
+
+  * Displays summary information for all orders.
+  * Includes order ID, payment status, order status, total amount, and created date.
+
+* `AdminOrderDetail`
+
+  * Displays complete information about a single order.
+  * Includes customer details and order information.
+
+* `AdminItemOrderRead`
+
+  * Displays ordered products.
+  * Includes product name, quantity, and price.
+
+* `AdminOrderUpdate`
+
+  * Used to update order status.
+
+### 3. Order Status Management
+
+Learned how order statuses are used to track fulfillment progress.
+
+Implemented statuses such as:
+
+* CONFIRMED
+* PACKED
+* SHIPPED
+* OUT_FOR_DELIVERY
+* DELIVERED
+
+This creates a status-driven workflow where each stage represents the current state of the order.
+
+### 4. Listing Customer Orders for Admin
+
+Built an API to retrieve all confirmed customer orders.
+
+Learned:
+
+* Querying multiple records using SQLAlchemy.
+* Filtering orders based on status.
+* Returning a list of order summaries.
+* Using response models for structured API responses.
+
+### 5. Viewing a Single Order
+
+Built an API to retrieve complete information about a specific order.
+
+Learned:
+
+* Fetching a single record using filters.
+* Using `.first()` to return one object.
+* Handling cases where the order does not exist.
+* Returning detailed order information.
+
+### 6. Understanding `.all()` vs `.first()`
+
+#### `.all()`
+
+Returns multiple records as a list.
+
+Example:
+
+```python
+orders = query.all()
+```
+
+Result:
+
+```python
+[
+    Order1,
+    Order2,
+    Order3
+]
+```
+
+#### `.first()`
+
+Returns a single object or `None`.
+
+Example:
+
+```python
+order = query.first()
+```
+
+Result:
+
+```python
+Order1
+```
+
+or
+
+```python
+None
+```
+
+This helped me understand why a single-order API should use `.first()` instead of `.all()`.
+
+### 7. Understanding ORM Objects
+
+Learned that SQLAlchemy returns model objects.
+
+Example:
+
+```python
+order = db.query(Orders).first()
+```
+
+The variable `order` is an instance of the `Orders` model.
+
+This object contains all column values and relationship data associated with that order.
+
+### 8. Updating Order Status
+
+Built an API that allows admins to update the order status.
+
+Learned:
+
+* Receiving update data through request body.
+* Fetching the order from the database.
+* Modifying a field.
+* Saving changes using:
+
+```python
+db.commit()
+db.refresh(order)
+```
+
+### 9. Error Handling
+
+Implemented validation for:
+
+* Order not found
+* Invalid order ID
+* Unauthorized access
+
+Used:
+
+```python
+HTTPException
+```
+
+with appropriate status codes and messages.
+
+### 10. Role-Based Access Control
+
+Protected admin APIs using:
+
+```python
+get_current_admin
+```
+
+This ensures only authenticated admins can:
+
+* View orders
+* View order details
+* Update order status
+
+## SQLAlchemy Concepts Reinforced
+
+* `db.query()`
+* `.filter()`
+* `.all()`
+* `.first()`
+* `.commit()`
+* `.refresh()`
+* ORM Model Objects
+* Response Models
+* Relationships
+* Status-Based Workflows
+
+## Outcome
+
+Successfully learned how administrators manage orders after payment confirmation, how to retrieve order information using SQLAlchemy ORM, and how to update order statuses through a controlled workflow. This forms the foundation for the next module: Shipment Management, where tracking information and delivery updates will be added.
+
 
 
 
