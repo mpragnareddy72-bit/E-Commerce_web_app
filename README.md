@@ -1425,6 +1425,58 @@ This ensures only authenticated admins can:
 
 Successfully learned how administrators manage orders after payment confirmation, how to retrieve order information using SQLAlchemy ORM, and how to update order statuses through a controlled workflow. This forms the foundation for the next module: Shipment Management, where tracking information and delivery updates will be added.
 
+## Day 11.2 – Shipment Module
+
+### What I Learned
+- Learned how shipment management works after an order is packed.
+- Understood status-driven workflows used in e-commerce applications.
+- Learned the difference between Order Status and Shipment Status.
+- Practiced implementing business rules and validating status transitions.
+- Learned how to use SQLAlchemy joins to securely fetch related data.
+- Improved understanding of role-based access control for Admin and Customer operations.
+
+### Database & Migration
+- Created the `Shipment` model.
+- Established a one-to-one relationship between `Orders` and `Shipment`.
+- Generated and applied Alembic migration for the Shipment table.
+
+### Schemas Created
+- `ShipmentCreate`
+- `ShipmentUpdate`
+- `ShipmentRead`
+- `ShipmentUpdateResponse`
+
+### APIs Implemented
+
+#### Admin Shipment APIs
+- `POST /admin/shipment`
+  - Create a shipment for a packed order.
+  - Automatically update order status to `SHIPPED`.
+
+- `PATCH /admin/shipment/{shipment_id}`
+  - Update shipment status.
+  - Enforce valid shipment workflow.
+  - Automatically set delivery timestamp and update order status when delivered.
+
+- `GET /admin/shipment/{shipment_id}`
+  - View shipment details.
+
+#### Customer Shipment API
+- `GET /customer/shipment/{order_id}`
+  - Allow customers to track their own shipments.
+  - Prevent access to other customers' shipment data.
+
+### Shipment Workflow Implemented
+
+```text
+PENDING
+↓
+IN_TRANSIT
+↓
+OUT_FOR_DELIVERY
+↓
+DELIVERED
+
 
 
 

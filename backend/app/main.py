@@ -54,3 +54,11 @@ app.include_router(payment.router)
 #REGISTERING THE ROUTER FOR ADMIN_ORDER END POINTS
 from backend.app.routers import admin_order
 app.include_router(admin_order.router)
+
+#registering the router for shipment end pints
+from backend.app.routers import shipment
+app.include_router(shipment.router)
+
+#registering the router for customer shipment end points
+from backend.app.routers import customer_shipment
+app.include_router(customer_shipment.router)

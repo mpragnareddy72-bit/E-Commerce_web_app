@@ -12,7 +12,7 @@ router = APIRouter(
     tags=["Products"]
 )
 
-
+#creating the produt like posting the product details by admin or seller to the database and then it can be viewed by the customer
 @router.post("/", status_code=status.HTTP_201_CREATED)
 def create_product(
     product_data: ProductCreate,
@@ -69,7 +69,7 @@ def create_product(
         "product_name": product.product_name
     }
 
-
+#whenever the product is updated by the admin or seller then the product details will be updated in the database and then it can be viewed by the customer
 @router.put("/{product_id}")
 def update_product(
     product_id: UUID,
@@ -146,7 +146,7 @@ def update_product(
         "product_id": product.product_id
     }
 
-
+#when ever the product is deleted by the admin or seller then the product details will be deleted from the database and then it can not be viewed by the customer
 @router.delete("/{product_id}")
 def delete_product(
     product_id: UUID,
@@ -170,3 +170,5 @@ def delete_product(
     return {
         "message": "Product deleted successfully"
     }
+
+#upto this product API were completed
