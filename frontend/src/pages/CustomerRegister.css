@@ -1,0 +1,23 @@
+.register-container {
+  width: 400px;
+  margin: 50px auto;
+}
+
+.register-container h1 {
+  text-align: center;
+}
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.register-form input {
+  padding: 10px;
+}
+
+.register-form button {
+  padding: 10px;
+  cursor: pointer;
+}

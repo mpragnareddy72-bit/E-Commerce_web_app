@@ -1,14 +1,26 @@
 from fastapi import FastAPI
-from backend.app.routers import customer
+from fastapi.middleware.cors import CORSMiddleware  #this import is for allowing backend local host permission to front end
+
 
 app = FastAPI()
 
-app.include_router(customer.router)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],  #this local host is my front end local host
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 
 @app.get("/")
 def home():
     return {"message": "Welcome"}
+
+#REGISTERING THE ROUTER FOR CUSTOMER ENDPOINTS
+from backend.app.routers import customer
+app.include_router(customer.router)
 
 #REGISTERING THE ROUTER FOR ADMIN ENDPOINTS
 from backend.app.routers import admin

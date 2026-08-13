@@ -31,6 +31,11 @@ class CustomerCreate(BaseModel):
         if not any(c.isdigit() for c in value):
             raise ValueError("Password must contain a number")
 
+        special_chars = "!@#$%^&*()-_=+[]{}|;:',.<>?/"
+
+        if not any(c in special_chars for c in value):
+            raise ValueError("Password must contain a special character")
+
         return value
 
 class CustomerLogin(BaseModel):
