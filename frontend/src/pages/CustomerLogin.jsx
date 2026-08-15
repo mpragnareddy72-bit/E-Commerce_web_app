@@ -1,7 +1,8 @@
 import { useState } from "react";
 import "./CustomerRegister.css";
 import api from "../api/axios"
-import { Navigate, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+
 
 function CustomerLogin() {
     
@@ -45,10 +46,11 @@ function CustomerLogin() {
             console.log("Success: ", response.data);
             setSuccess("Login Successful");
 
-            localStorage.setItem(
-    "token",
-    response.data.access_token
-);
+            
+
+          localStorage.setItem("token", response.data.access_token);
+
+          navigate("/products");
             setError("");
             
             setUsername("")

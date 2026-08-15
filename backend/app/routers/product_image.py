@@ -10,7 +10,7 @@ from backend.app.database import get_db
 from backend.app.models import Product, ProductImage
 
 router = APIRouter(
-    prefix="/product-images",
+    prefix="/product_images",
     tags=["Product Images"]
 )
 

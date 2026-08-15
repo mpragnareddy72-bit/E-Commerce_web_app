@@ -1478,6 +1478,274 @@ OUT_FOR_DELIVERY
 DELIVERED
 
 
+# Day 13 - React Frontend Setup & Authentication UI
+
+## Completed Work
+
+### React + Vite Setup
+- Created frontend using Vite + React.
+- Installed required packages:
+  - react-router-dom
+  - axios
+- Verified frontend runs successfully using Vite development server.
+
+### Frontend Project Structure
+Created and organized frontend folders:
+
+```text
+src/
+│
+├── api/
+│   └── axios.js
+│
+├── pages/
+│   ├── CustomerRegister.jsx
+│   └── CustomerLogin.jsx
+│
+├── App.jsx
+└── main.jsx
+```
+
+### Axios Configuration
+- Created reusable Axios instance.
+- Configured backend API base URL.
+- Used Axios for frontend-backend communication.
+
+### React Router Setup
+Configured routing using React Router.
+
+Routes created:
+
+```text
+/register
+/login
+```
+
+Implemented:
+
+```jsx
+<BrowserRouter>
+<Routes>
+<Route path="/register" />
+<Route path="/login" />
+</Routes>
+```
+
+### Customer Registration Page
+
+Implemented Customer Registration UI with:
+
+- First Name
+- Last Name
+- Email
+- Mobile Number
+- Password
+
+Used React `useState()` for form state management.
+
+### Frontend Form Validation
+
+Added client-side validations:
+
+- First Name cannot be empty
+- Last Name cannot be empty
+- Email cannot be empty
+- Mobile Number cannot be empty
+- Mobile Number must contain exactly 10 digits
+- Password cannot be empty
+
+Invalid forms are stopped before reaching backend APIs.
+
+### Registration API Integration
+
+Connected frontend registration form to backend:
+
+```http
+POST /customers/register
+```
+
+Using Axios:
+
+```javascript
+api.post("/customers/register", customerData)
+```
+
+### Backend Validation Error Handling
+
+Handled FastAPI validation errors returned as:
+
+```json
+{
+  "detail": [...]
+}
+```
+
+Displayed backend validation messages directly on frontend.
+
+Examples:
+
+- Password must contain uppercase letter
+- Password must contain lowercase letter
+- Password must contain a number
+- Password must contain a special character
+- Invalid email address
+
+### User-Friendly Error Messages
+
+Implemented dynamic error display:
+
+```jsx
+setError(...)
+```
+
+Displayed messages directly on page instead of only showing console errors.
+
+### Registration Success Message
+
+Implemented success handling:
+
+```jsx
+setSuccess("Registration successful")
+```
+
+Displayed success message on frontend.
+
+### Password Visibility Toggle
+
+Implemented Show/Hide Password feature.
+
+Features:
+
+- Hidden by default
+- User can view password while typing
+- Toggle using button click
+
+### Automatic Navigation After Registration
+
+Integrated React Router navigation.
+
+Flow:
+
+```text
+Registration Successful
+        ↓
+Redirect to Login Page
+```
+
+Using:
+
+```javascript
+navigate("/login")
+```
+
+### Customer Login Page
+
+Implemented Login UI with:
+
+- Username
+- Password
+
+Username supports:
+
+- Email Address
+- Mobile Number
+
+### Login Form Validation
+
+Added validations:
+
+- Username cannot be empty
+- Password cannot be empty
+- Mobile number must be 10 digits when entered as username
+
+### Login API Integration
+
+Connected frontend login form to backend:
+
+```http
+POST /customers/login
+```
+
+Request payload:
+
+```json
+{
+  "username": "email_or_mobile",
+  "password": "password"
+}
+```
+
+### Login Error Handling
+
+Handled backend authentication errors.
+
+Example:
+
+```text
+Invalid credentials
+```
+
+Displayed directly on frontend using:
+
+```jsx
+setError(...)
+```
+
+### JWT Authentication Preparation
+
+Successfully received JWT token from backend after login.
+
+Prepared frontend to store token using:
+
+```javascript
+localStorage.setItem(
+  "token",
+  response.data.access_token
+)
+```
+
+### Frontend Learning Outcomes
+
+Learned and implemented:
+
+- React Components
+- JSX
+- useState()
+- Event Handling
+- Form Submission
+- Async/Await
+- Axios API Calls
+- Try/Catch Error Handling
+- Conditional Rendering
+- React Router
+- Navigation using useNavigate()
+- Frontend Validation
+- Backend Validation Handling
+- JWT Authentication Flow
+
+## Current Status
+
+### Backend
+- Customer Registration ✅
+- Customer Login ✅
+- JWT Generation ✅
+
+### Frontend
+- Customer Registration Page ✅
+- Registration Validation ✅
+- Registration API Integration ✅
+- Customer Login Page ✅
+- Login Validation ✅
+- Login API Integration ✅
+- Error Handling ✅
+- Success Messages ✅
+- Password Toggle ✅
+- React Router Navigation ✅
+
+
+
+
+
 
 
 
