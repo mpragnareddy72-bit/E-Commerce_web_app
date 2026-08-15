@@ -7,21 +7,24 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, s
 from sqlalchemy.orm import Session
 
 from backend.app.database import get_db
-from backend.app.models import Product, ProductImage
+from backend.app.models import Product, ProductImage,Admin
+from backend.app.schemas.product_image import ProductImageResponse
+from backend.app.utils.dependenciesadmin import get_current_admin
 
 router = APIRouter(
     prefix="/product-images",
     tags=["Product Images"]
 )
 
-UPLOAD_FOLDER = "uploads"
+UPLOAD_FOLDER = "uploads/products"
 
 
-@router.post("/{product_id}", status_code=status.HTTP_201_CREATED)
+@router.post("/{product_id}",response_model=ProductImageResponse,status_code=status.HTTP_201_CREATED)
 async def upload_product_image(
     product_id: UUID,
     file: UploadFile = File(...),
     is_primary: bool = Form(False),
+    current_admin: Admin = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
     # Check product exists
@@ -84,16 +87,13 @@ async def upload_product_image(
     db.commit()
     db.refresh(image)
 
-    return {
-        "message": "Image uploaded successfully",
-        "image_id": image.image_id,
-        "image_url": image.image_url
-    }
+    return image
 
 
-@router.get("/{product_id}")
+@router.get("/{product_id}",response_model=list[ProductImageResponse],status_code=status.HTTP_200_OK)
 def get_product_images(
     product_id: UUID,
+    current_admin : Admin = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
     product = (
@@ -111,9 +111,10 @@ def get_product_images(
     return product.images
 
 
-@router.delete("/{image_id}")
+@router.delete("/{image_id}",status_code=status.HTTP_200_OK)
 def delete_product_image(
     image_id: UUID,
+    current_admin : Admin = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
     image = (

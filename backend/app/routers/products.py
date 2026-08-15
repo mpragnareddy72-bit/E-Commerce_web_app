@@ -4,8 +4,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from backend.app.database import get_db
-from backend.app.models import Product, ProductCategory
-from backend.app.schemas.products import ProductCreate, ProductUpdate
+from backend.app.models import Product, ProductCategory,Admin
+from backend.app.schemas.products import ProductCreate, ProductUpdate,ProductResponse
+from backend.app.utils.dependenciesadmin import get_current_admin
 
 router = APIRouter(
     prefix="/products",
@@ -13,9 +14,10 @@ router = APIRouter(
 )
 
 
-@router.post("/", status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=ProductResponse,status_code=status.HTTP_201_CREATED)
 def create_product(
     product_data: ProductCreate,
+    current_admin : Admin = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
     # Check category exists
@@ -63,17 +65,14 @@ def create_product(
     db.commit()
     db.refresh(product)
 
-    return {
-        "message": "Product created successfully",
-        "product_id": product.product_id,
-        "product_name": product.product_name
-    }
+    return product
 
 
-@router.put("/{product_id}")
+@router.put("/{product_id}",response_model=ProductResponse,status_code=status.HTTP_200_OK)
 def update_product(
     product_id: UUID,
     product_data: ProductUpdate,
+    current_admin : Admin = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
     product = (
@@ -141,15 +140,13 @@ def update_product(
     db.commit()
     db.refresh(product)
 
-    return {
-        "message": "Product updated successfully",
-        "product_id": product.product_id
-    }
+    return product
 
 
-@router.delete("/{product_id}")
+@router.delete("/{product_id}",status_code=status.HTTP_200_OK)
 def delete_product(
     product_id: UUID,
+    current_admin : Admin = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
     product = (
@@ -170,3 +167,47 @@ def delete_product(
     return {
         "message": "Product deleted successfully"
     }
+
+#getting all the products
+@router.get(
+    "/",
+    response_model=list[ProductResponse],
+    status_code=status.HTTP_200_OK
+)
+def get_products(
+    current_admin: Admin = Depends(get_current_admin),
+    db: Session = Depends(get_db)
+):
+    products = (
+        db.query(Product)
+        .order_by(Product.created_at.desc())
+        .all()
+    )
+
+    return products
+
+#getting single products
+
+@router.get(
+    "/{product_id}",
+    response_model=ProductResponse,
+    status_code=status.HTTP_200_OK
+)
+def get_product(
+    product_id: UUID,
+    current_admin: Admin = Depends(get_current_admin),
+    db: Session = Depends(get_db)
+):
+    product = (
+        db.query(Product)
+        .filter(Product.product_id == product_id)
+        .first()
+    )
+
+    if not product:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Product not found"
+        )
+
+    return product

@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from backend.app.routers import customer
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
 
@@ -29,3 +30,10 @@ app.include_router(products.router)
 from backend.app.routers import product_image
 
 app.include_router(product_image.router)
+
+#to view the images in the front end
+app.mount(
+    "/uploads",
+    StaticFiles(directory="uploads"),
+    name="uploads"
+)
