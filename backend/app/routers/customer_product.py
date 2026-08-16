@@ -6,6 +6,8 @@ from sqlalchemy.orm import Session
 
 from backend.app.database import get_db
 from backend.app.models import Product
+from backend.app.schemas.customer_product import CustomerProductResponse,CustomerProductListResponse
+from math import ceil
 
 router = APIRouter(
     prefix="/products",
@@ -13,7 +15,7 @@ router = APIRouter(
 )
 
 
-@router.get("/", status_code=status.HTTP_200_OK)
+@router.get("/",response_model=CustomerProductListResponse,status_code=status.HTTP_200_OK)
 def get_products(
     search: Optional[str] = None,
     category: Optional[str] = None,
@@ -21,6 +23,19 @@ def get_products(
     limit: int = 10,
     db: Session = Depends(get_db)
 ):
+    # Validate pagination
+    if page < 1:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Page must be greater than or equal to 1"
+        )
+
+    if limit < 1 or limit > 100:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Limit must be between 1 and 100"
+        )
+    
     query = db.query(Product)
 
     # Search by product name
@@ -34,14 +49,28 @@ def get_products(
         query = query.filter(
             Product.category_code == category
         )
+    # Get total number of matching products
+    total_products = query.count()
+
+    # Calculate total pages
+    total_pages = ceil(total_products / limit) if total_products > 0 else 0
+
+    # Calculate offset
     offset = (page - 1) * limit
 
     products = query.offset(offset).limit(limit).all()
 
-    return products
+    return {
+        "products": products,
+        "current_page": page,
+        "limit": limit,
+        "total_products": total_products,
+        "total_pages": total_pages
+    }
 
 
-@router.get("/{product_id}", status_code=status.HTTP_200_OK)
+#GETTING SINGLE PRODUCT
+@router.get("/{product_id}",response_model=CustomerProductResponse,status_code=status.HTTP_200_OK)
 def get_product(
     product_id: UUID,
     db: Session = Depends(get_db)
