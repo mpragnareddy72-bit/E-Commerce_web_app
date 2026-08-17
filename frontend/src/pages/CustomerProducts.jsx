@@ -14,8 +14,9 @@ function CustomerProducts() {
         
     
     try{
-            const response = await api.get("/products");
+            const response = await api.get("/customer/products");
             console.log(response.data[0]);
+            console.log("PRODUCT DATA:", response.data);
             setproductsname(response.data)
            
         }
@@ -35,12 +36,18 @@ function CustomerProducts() {
         
     
         {products.map((product) => (
-            <div>
+            <div  key = {product.product_id}>
                 <div>{product.product_name}</div>
             
                 <div> {product.price} </div>
             
-                 {product.image}
+                 {product.images.length > 0 && (
+            <img
+                src={`http://127.0.0.1:8000/${product.images[0].image_url.replaceAll("\\", "/")}`}
+                alt={product.product_name}
+                width="200"
+            />
+        )}
             </div>
         ))}
 </div>
