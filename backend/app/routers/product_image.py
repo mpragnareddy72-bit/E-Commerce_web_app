@@ -12,7 +12,7 @@ from backend.app.schemas.product_image import ProductImageResponse
 from backend.app.utils.dependenciesadmin import get_current_admin
 
 router = APIRouter(
-    prefix="/product-images",
+    prefix="/product_images",
     tags=["Product Images"]
 )
 
