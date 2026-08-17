@@ -8,7 +8,7 @@ from backend.app.database import get_db
 from backend.app.models import Product 
  
 router = APIRouter( 
-    prefix="/products", 
+    prefix="/customer/products", 
     tags=["Customer Products"] 
 ) 
  
