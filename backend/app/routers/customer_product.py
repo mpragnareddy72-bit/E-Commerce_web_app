@@ -10,7 +10,7 @@ from backend.app.schemas.customer_product import CustomerProductResponse,Custome
 from math import ceil
 
 router = APIRouter(
-    prefix="/products",
+    prefix="customer/products",
     tags=["Customer Products"]
 )
 
