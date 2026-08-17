@@ -49,6 +49,23 @@ def create_product(
             detail="Stock quantity cannot be negative"
         )
 
+        # Check if product already exists
+    existing_product = (
+        db.query(Product)
+        .filter(
+            Product.product_name == product_data.product_name,
+            Product.category_code == product_data.category_code,
+            Product.brand == product_data.brand
+        )
+        .first()
+    )
+
+    if existing_product:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Product already exists"
+        )
+
     product = Product(
         product_name=product_data.product_name,
         category_code=product_data.category_code,
