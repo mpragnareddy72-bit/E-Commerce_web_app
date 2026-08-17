@@ -2,7 +2,7 @@ from uuid import UUID
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session,joinedload
 
 from backend.app.database import get_db
 from backend.app.models import Product
@@ -10,7 +10,7 @@ from backend.app.schemas.customer_product import CustomerProductResponse,Custome
 from math import ceil
 
 router = APIRouter(
-    prefix="customer/products",
+    prefix="/customer/products",
     tags=["Customer Products"]
 )
 
@@ -35,8 +35,9 @@ def get_products(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Limit must be between 1 and 100"
         )
+    #"When you fetch the Product, also fetch its related images at the same time." this is the use of joinedload
+    query =( db.query(Product).options(joinedload(Product.images)))
     
-    query = db.query(Product)
 
     # Search by product name
     if search:
@@ -76,7 +77,7 @@ def get_product(
     db: Session = Depends(get_db)
 ):
     product = (
-        db.query(Product)
+        db.query(Product).options(joinedload(Product.images))
         .filter(Product.product_id == product_id)
         .first()
     )
