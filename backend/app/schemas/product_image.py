@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from uuid import UUID
 
 
 class ProductImageCreate(BaseModel):
@@ -6,8 +7,8 @@ class ProductImageCreate(BaseModel):
 
 
 class ProductImageResponse(BaseModel):
-    image_id: str
-    product_id: str
+    image_id: UUID
+    product_id: UUID
     image_url: str
     is_primary: bool
     is_active: bool
